@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}WINDOWS STYLE TRADING Rimini{% endblock %}
+
+{% block extra_head %}
+    <link rel="icon" type="image/png" href="{{ STATIC_URL }}images/favicon-32x32.png">
+    <link rel="shortcut icon" href="{% static 'images/favicon-32x32.png' %}">
+{% endblock %}
+
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-6">
+
+    {% include "components/categories.html" %}
+
+    <div class="flex gap-2 mt-6">
+        <aside class="">
+            {% include "components/sidebar.html" %}
+        </aside>
+
+        <main class="w-3/4 products-main-area">
+            <div class="products-top-bar"></div>
+
+<div class="products-grid">
+    {% for product in products %}
+        {% for variant in product.filtered_variants %}
+            {% include "components/product_card.html" with current_variant=variant %}
+        {% endfor %}
+    {% endfor %}
+</div>
+        </main>
+    </div>
+</div>
+
+
+<div id="order-modal" class="order-modal-overlay hidden">
+    <div class="order-modal-content">
+        <button onclick="closeModal()" class="modal-close-btn">&times;</button>
+        
+        <div class="filter-title-container" style="margin-bottom: 5px;">
+            <span class="icon-square"></span>
+            <h2 class="filter-title">Modulo d'ordine</h2>
+        </div>
+        <p id="modal-product-name" class="modal-product-info"></p>
+
+        <form id="order-form" method="POST" action="{% url 'create_order' %}">
+            {% csrf_token %}
+            <input type="hidden" name="product_id" id="modal-product-id">
+            
+            <div class="modal-field">
+                <label class="modal-label">Nome e Cognome</label>
+                <input type="text" name="name" required class="modal-input" placeholder="Il tuo nome">
+            </div>
+            
+            <div class="modal-field">
+                <label class="modal-label">Telefono</label>
+                <input type="tel" name="phone" id="phone-input" required 
+                    class="modal-input" placeholder="+39" 
+                    maxlength="13">
+            </div>
+
+            <div class="modal-field">
+                <label class="modal-label">Commento</label>
+                <textarea name="comment" class="modal-input modal-textarea" placeholder="Note aggiuntive..."></textarea>
+            </div>
+
+            <button type="submit" class="modal-submit-btn">
+                Conferma l'ordine
+            </button>
+            
+            <p class="modal-footer-note">
+                Cliccando su "Conferma l'ordine", accetti il trattamento dei dati personali.
+            </p>
+        </form>
+    </div>
+</div>
+
+<div id="detail-modal" class="order-modal-overlay hidden">
+    <div class="order-modal-content !max-w-4xl !p-0 flex flex-col md:flex-row relative" style="overflow: visible !important;">
+        <button onclick="closeDetailModal()" class="modal-close-btn-detail">&times;</button>
+        
+        <div class="md:w-1/2 bg-gray-100 p-4 flex flex-col justify-center relative group">
+             <button onclick="changeDetailImage(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/30 text-white w-10 h-10 rounded-full flex items-center justify-center z-10 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                &#10094;
+            </button>
+            <button onclick="changeDetailImage(1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/30 text-white w-10 h-10 rounded-full flex items-center justify-center z-10 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                &#10095;
+            </button>
+
+            <img id="detail-main-img" src="" class="w-full h-[350px] object-contain mb-4">
+            <div id="detail-gallery-thumbs" class="flex gap-2 overflow-x-auto pb-2 justify-center"></div>
+        </div>
+        
+        <div class="md:w-1/2 p-6 flex flex-col bg-[#F8F8F8]">
+   
+            <div class="filter-title-container" style="margin-bottom: 5px;">
+                <span class="icon-square"></span>
+                <h2 id="detail-title" class="filter-title"></h2>
+            </div>
+            
+            <p id="detail-price" class="text-2xl text-[#D4D947] font-bold mb-4"></p>
+            
+            <div id="detail-desc" class="text-gray-600 mb-1 text-sm overflow-y-auto max-h-[180px]"></div>
+            
+            <div class="mt-auto pt-6">
+                <h4 class="font-bold mb-4 uppercase text-xs tracking-widest text-[#45403E]">Seleziona Colore:</h4>
+                <div id="detail-colors" class="flex flex-wrap gap-4 mb-10">
+                    </div>
+                
+                <button id="detail-buy-btn" onclick="openOrderFromDetail()" class="modal-submit-btn !h-[65px] flex items-center justify-center gap-3 w-full">
+                    <svg width="21" height="15" viewBox="0 0 21 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0.794522 1.58866H3.84749L6.9455 11.4558C7.04935 11.7869 7.35632 12.0121 7.70374 12.0121H17.3761C17.8148 12.0121 18.1706 11.6564 18.1706 11.2176C18.1706 10.7788 17.8148 10.4231 17.3761 10.4231H8.28681L7.66662 8.44824H17.5942C18.2903 8.44824 18.9276 7.93566 19.0765 7.25542L19.9911 3.08303C20.0753 2.69765 19.9882 2.30769 19.7517 2.01324C19.5152 1.7192 19.1528 1.55029 18.7578 1.55029H5.50076L5.18838 0.555154C5.08411 0.223998 4.77756 -0.0012207 4.43056 -0.0012207H0.794522C0.355762 3.05133e-05 0 0.355793 0 0.794553C0 1.23331 0.355762 1.58866 0.794522 1.58866Z" fill="white"/>
+                        <circle cx="8.75" cy="13.87" r="1.12" fill="white"/>
+                        <circle cx="15.73" cy="13.87" r="1.12" fill="white"/>
+                    </svg>
+                    <span class="text-lg uppercase font-bold">Acquistare</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% if messages %}
+<div class="fixed bottom-4 right-4 z-[3000]">
+    {% for message in messages %}
+    <div class="bg-[#45403E] text-white px-6 py-3 shadow-lg mb-2 border-l-4 border-[#D4D947]">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+<script>
+    // Автоматично приховати сповіщення через 5 секунд
+    setTimeout(() => {
+        const msgs = document.querySelectorAll('.fixed .bg-\\[\\#45403E\\]');
+        msgs.forEach(m => m.style.display = 'none');
+    }, 5000);
+</script>
+{% endif %}
+
+<script>
+// Функція для AJAX оновлення товарів
+function applyFilters() {
+    const form = document.getElementById('filter-form');
+    const formData = new FormData(form);
+
+    formData.delete('category'); // ВАЖЛИВО
+
+    const params = new URLSearchParams(formData);
+    const productsGrid = document.querySelector('.products-grid');
+
+    const url = `${window.location.pathname}?${params.toString()}`;
+
+    fetch(url, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.text())
+    .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const newGrid = doc.querySelector('.products-grid');
+
+        if (newGrid && productsGrid) {
+            productsGrid.innerHTML = newGrid.innerHTML;
+        }
+
+        window.history.pushState({}, '', url);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const track = document.querySelector('.slider-track');
+    const handleLeft = document.querySelector('.slider-handle.left');
+    const handleRight = document.querySelector('.slider-handle.right');
+    const inputMin = document.querySelector('input[name="min_price"]');
+    const inputMax = document.querySelector('input[name="max_price"]');
+
+    if (!track || !handleLeft || !handleRight) return;
+
+    // Межі цін з контексту Django
+    const absMin = parseInt("{{ price_range.min_p|floatformat:0 }}") || 0;
+    const absMax = parseInt("{{ price_range.max_p|floatformat:0 }}") || 10000;
+
+    function updateSliderUI() {
+        const minVal = parseInt(inputMin.value) || absMin;
+        const maxVal = parseInt(inputMax.value) || absMax;
+
+        const leftPct = ((minVal - absMin) / (absMax - absMin)) * 100;
+        const rightPct = ((maxVal - absMin) / (absMax - absMin)) * 100;
+
+        handleLeft.style.left = leftPct + '%';
+        handleRight.style.left = rightPct + '%';
+    }
+
+    function moveHandle(e, isLeft) {
+        const rect = track.getBoundingClientRect();
+        let pct = ((e.clientX - rect.left) / rect.width) * 100;
+        pct = Math.max(0, Math.min(100, pct));
+
+        const val = Math.round(absMin + (pct / 100) * (absMax - absMin));
+
+        if (isLeft) {
+            if (val < (parseInt(inputMax.value) || absMax)) inputMin.value = val;
+        } else {
+            if (val > (parseInt(inputMin.value) || absMin)) inputMax.value = val;
+        }
+        updateSliderUI();
+    }
+
+    const startDrag = (e, isLeft) => {
+        e.preventDefault();
+        const onMouseMove = (event) => moveHandle(event, isLeft);
+        const onMouseUp = () => {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            applyFilters(); // Відправляємо запит ТІЛЬКИ коли відпустили повзунок
+        };
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    };
+
+    handleLeft.addEventListener('mousedown', (e) => startDrag(e, true));
+    handleRight.addEventListener('mousedown', (e) => startDrag(e, false));
+
+    // Ініціалізація
+    updateSliderUI();
+});
+
+
+function openModal(id, name) {
+    const modal = document.getElementById('order-modal');
+    document.getElementById('modal-product-id').value = id;
+    document.getElementById('modal-product-name').innerText = name;
+    
+    modal.classList.add('flex');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden'; 
+}
+
+function closeModal() {
+    const modal = document.getElementById('order-modal');
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+// Закриття по Esc
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+});
+
+document.getElementById('phone-input').addEventListener('input', function (e) {
+    // Дозволяємо лише цифри та символ +
+    this.value = this.value.replace(/[^\d+]/g, '');
+});
+
+
+// Розгортання списків
+function toggleOptions(btn) {
+    const container = btn.closest('.expandable-container');
+    const hiddenItems = container.querySelectorAll('.extra-option');
+    const isHidden = hiddenItems[0].classList.contains('hidden');
+
+    hiddenItems.forEach(item => {
+        if (isHidden) {
+            item.classList.remove('hidden');
+        } else {
+            item.classList.add('hidden');
+        }
+    });
+
+    btn.textContent = isHidden ? 'NASCONDI' : 'MOSTRA ALTRO';
+}
+
+// Мобільне меню
+function toggleMobileSidebar() {
+    const sidebar = document.getElementById('filter-sidebar');
+    sidebar.classList.toggle('active');
+    
+    if (sidebar.classList.contains('active')) {
+        document.body.style.overflow = 'hidden'; // Заборона скролу при відкритому меню
+    } else {
+        document.body.style.overflow = '';
+    }
+}
+
+let currentProductVariants = [];
+let selectedVariantIndex = 0;
+
+function openDetailedModal(productId, title, desc) {
+    const dataElement = document.getElementById(`product-data-${productId}`);
+    currentProductVariants = JSON.parse(dataElement.textContent);
+    
+    document.getElementById('detail-title').innerText = title;
+    document.getElementById('detail-desc').innerHTML = desc;
+    
+    renderColors();
+    selectVariant(0);
+    
+    document.getElementById('detail-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function renderColors() {
+    const container = document.getElementById('detail-colors');
+    container.innerHTML = '';
+    currentProductVariants.forEach((v, index) => {
+        const dot = document.createElement('div');
+        dot.className = `w-10 h-10 rounded-full border-2 cursor-pointer transition-all hover:scale-110 ${selectedVariantIndex === index ? 'border-black' : 'border-gray-200'}`;
+        dot.style.backgroundImage = `url(${v.color_img})`;
+        dot.style.backgroundSize = 'cover';
+        dot.onclick = () => selectVariant(index);
+        container.appendChild(dot);
+    });
+}
+
+function selectVariant(index) {
+    selectedVariantIndex = index;
+    currentImageIndex = 0; // Скидаємо на перше фото при зміні кольору
+    const v = currentProductVariants[index];
+    
+    document.getElementById('detail-price').innerText = `€ ${v.price}`;
+    document.getElementById('detail-main-img').src = v.images[0] || '';
+    
+    // Оновлення мініатюр
+    const thumbs = document.getElementById('detail-gallery-thumbs');
+    thumbs.innerHTML = '';
+    v.images.forEach(imgUrl => {
+        const t = document.createElement('img');
+        t.src = imgUrl;
+        t.className = "w-20 h-20 object-cover cursor-pointer border hover:border-black";
+        t.onclick = () => document.getElementById('detail-main-img').src = imgUrl;
+        thumbs.appendChild(t);
+    });
+    
+    renderColors();
+}
+
+function closeDetailModal() {
+    document.getElementById('detail-modal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+function openOrderFromDetail() {
+    const v = currentProductVariants[selectedVariantIndex];
+    const title = document.getElementById('detail-title').innerText;
+    // Викликаємо вашу попередню функцію створення замовлення
+    closeDetailModal();
+    openModal(document.getElementById('modal-product-id').value, title, v.id, v.color_name);
+}
+
+
+function openDetailedModal(productId, title, desc) {
+    const dataElement = document.getElementById(`product-data-${productId}`);
+    if (!dataElement) return;
+    
+    currentProductVariants = JSON.parse(dataElement.textContent);
+    
+    document.getElementById('detail-title').innerText = title;
+    document.getElementById('detail-desc').innerHTML = desc;
+    
+    // Встановлюємо ID продукту в приховане поле модалки замовлення заздалегідь
+    document.getElementById('modal-product-id').value = productId;
+
+    renderColors();
+    selectVariant(0);
+    
+    const modal = document.getElementById('detail-modal');
+    modal.classList.add('flex');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDetailModal() {
+    const modal = document.getElementById('detail-modal');
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+// Функція для мініатюр: додаємо рамку активній картинці
+function selectVariant(index) {
+    selectedVariantIndex = index;
+    const v = currentProductVariants[index];
+    
+    document.getElementById('detail-price').innerText = `€ ${v.price}`;
+    document.getElementById('detail-main-img').src = v.images[0] || '';
+    
+    const thumbs = document.getElementById('detail-gallery-thumbs');
+    thumbs.innerHTML = '';
+    v.images.forEach((imgUrl, i) => {
+        const t = document.createElement('img');
+        t.src = imgUrl;
+        t.className = `w-16 h-16 object-cover cursor-pointer border-2 ${i === 0 ? 'border-[#6B98BF]' : 'border-transparent'} hover:border-[#6B98BF] transition-all`;
+        t.onclick = (e) => {
+            document.getElementById('detail-main-img').src = imgUrl;
+            thumbs.querySelectorAll('img').forEach(img => img.classList.replace('border-[#6B98BF]', 'border-transparent'));
+            e.target.classList.replace('border-transparent', 'border-[#6B98BF]');
+        };
+        thumbs.appendChild(t);
+    });
+    
+    renderColors();
+}
+
+let currentImageIndex = 0;
+
+function changeDetailImage(direction) {
+    const variant = currentProductVariants[selectedVariantIndex];
+    if (!variant || !variant.images) return;
+
+    currentImageIndex += direction;
+
+    // Циклічне гортання
+    if (currentImageIndex >= variant.images.length) currentImageIndex = 0;
+    if (currentImageIndex < 0) currentImageIndex = variant.images.length - 1;
+
+    const newSrc = variant.images[currentImageIndex];
+    document.getElementById('detail-main-img').src = newSrc;
+
+    // Оновлюємо підсвітку мініатюр
+    const thumbs = document.getElementById('detail-gallery-thumbs').querySelectorAll('img');
+    thumbs.forEach((img, i) => {
+        img.classList.toggle('border-[#6B98BF]', i === currentImageIndex);
+        img.classList.toggle('border-transparent', i !== currentImageIndex);
+    });
+
+}
+
+
+window.addEventListener('load', function() {
+    const url = new URL(window.location);
+
+    if (url.search) {
+        window.location.href = window.location.pathname;
+    }
+});
+
+
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+<button type="button" class="mobile-filter-toggle lg:hidden" onclick="toggleMobileSidebar()">
+    <span class="icon-square"></span> FILTRI
+</button>
+
+<form method="get" action="." id="filter-form" onsubmit="event.preventDefault(); applyFilters();">
+  {% if current_category %}
+    <input type="hidden" name="category" value="{{ current_category.id }}">
+  {% endif %}
+
+  <aside class="filters-menu" id="filter-sidebar">
+    <div class="filters-header-line">
+        <button type="button" class="close-sidebar lg:hidden" onclick="toggleMobileSidebar()">&times;</button>
+    </div>
+
+    <section class="filter-group">
+      <div class="filter-title-container">
+        <span class="icon-square"></span>
+        <h3 class="filter-title">Prezzo, €</h3>
+      </div>
+      <div class="price-inputs">
+        <input type="number" name="min_price" class="input-box" 
+               value="{{ request.GET.min_price|default:price_range.min_p|floatformat:0 }}">
+        <input type="number" name="max_price" class="input-box" 
+               value="{{ request.GET.max_price|default:price_range.max_p|floatformat:0 }}">
+      </div>
+      <div class="range-slider">
+        <div class="slider-track"></div>
+        <div class="slider-handle left"></div>
+        <div class="slider-handle right"></div>
+      </div>
+      <button type="submit" class="btn-show-more" >OK</button>
+    </section>
+
+    <hr class="filter-divider">
+
+    <section class="filter-group">
+      <div class="filter-title-container">
+        <span class="icon-square"></span>
+        <h3 class="filter-title">Larghezza, mm</h3>
+      </div>
+      <div class="expandable-container">
+        <ul class="checkbox-list">
+          {% for w in widths %}
+          <li class="checkbox-item {% if forloop.counter > 4 %}extra-option hidden{% endif %}">
+            <input type="checkbox" name="width" value="{{ w }}" class="ajax-filter"
+                   {% if w|stringformat:"s" in request.GET.getlist.width %}checked{% endif %}
+                   onchange="applyFilters()"> 
+            <span>{{ w }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if widths|length > 4 %}
+        <button type="button"  class="btn-show-more" onclick="toggleOptions(this)">MOSTRA ALTRO</button>
+        {% endif %}
+      </div>
+    </section>
+
+    <hr class="filter-divider">
+
+    <section class="filter-group">
+      <div class="filter-title-container">
+        <span class="icon-square"></span>
+        <h3 class="filter-title">Altezza, mm</h3>
+      </div>
+      <div class="expandable-container">
+        <ul class="checkbox-list">
+          {% for h in heights %}
+          <li class="checkbox-item {% if forloop.counter > 4 %}extra-option hidden{% endif %}">
+            <input type="checkbox" name="height" value="{{ h }}" class="ajax-filter"
+                   {% if h|stringformat:"s" in request.GET.getlist.height %}checked{% endif %}
+                   onchange="applyFilters()"> 
+            <span>{{ h }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if heights|length > 4 %}
+        <button type="button"  class="btn-show-more" onclick="toggleOptions(this)">MOSTRA ALTRO</button>
+        {% endif %}
+      </div>
+    </section>
+
+    <hr class="filter-divider">
+
+    <section class="filter-group">
+      <div class="filter-title-container">
+        <span class="icon-square"></span>
+        <h3 class="filter-title">Colore</h3>
+      </div>
+      <div class="expandable-container">
+        <ul class="color-list">
+          {% for color in active_colors %}
+          <li class="color-item {% if forloop.counter > 4 %}extra-option hidden{% endif %}">
+            <div class="color-swatch" 
+                 style="{% if color.image %}background-image: url('{{ color.image.url }}');{% else %}background-color: #eee;{% endif %}">
+            </div>
+            <span>{{ color.name }}</span>
+            <input type="checkbox" name="color" value="{{ color.id }}" class="color-check ajax-filter"
+                   {% if color.id|stringformat:"s" in request.GET.getlist.color %}checked{% endif %}
+                   onchange="applyFilters()">
+          </li>
+          {% endfor %}
+        </ul>
+        {% if active_colors|length > 4 %}
+        <button type="button"  class="btn-show-more" onclick="toggleOptions(this)">MOSTRA ALTRO</button>
+        {% endif %}
+      </div>
+    </section>
+
+    <a href="{{ request.path }}" class="btn-show-more" style="display: block; text-align: center; line-height: 30px; text-decoration: none; margin-top: 20px; margin-left: 20px;">
+      Reset Filters
+    </a>
+  </aside>
+</form>
+
+

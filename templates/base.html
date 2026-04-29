@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Windows Style Rimini | Trading & Windows Solutions{% endblock %}</title>
+
+    <meta name="description" content="Windows Style Rimini: Premium windows, trading & installation. Infissi e serramenti a Rimini. Якісні вікна та фурнітура в Ріміні. Качественные окна и торговля в Римини. ViknaStyle">
+
+    <meta name="keywords" content="Windows Rimini, Windows Style, Rimini infissi, сервіс вікон Ріміні, окна Римини. ViknaStyle.">
+
+
+    <link rel="canonical" href="https://rimini.viknastyle.com.ua/">
+    {% comment %} <link rel="icon" type="image/png" href="{% static 'images/favicon-32x32.png' %}"> {% endcomment %}
+    <link rel="icon" type="image/png" href="{{ STATIC_URL }}images/favicon-32x32.png">
+
+    <link rel="shortcut icon" href="{% static 'images/favicon-32x32.png' %}" type="image/x-icon">
+    
+    <link rel="apple-touch-icon" href="{% static 'images/favicon-32x32.png' %}">
+    {% block extra_head %}
+    {% endblock %}
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+{% include "components/header.html" %}
+
+{% block content %}
+{% endblock %}
+
+{% include "components/footer.html" %}
+
+</body>
+
+</html>
